@@ -1,6 +1,6 @@
 # Contributing Guidelines
 
-Thank you for contributing to the MH-Weed16 agronomic vision and weed detection pipeline. This document outlines our development workflow, coding standards, pull request procedures, and contribution expectations.
+Thank you for contributing to **WeedSight AI** (the MH-Weed16 agronomic vision and weed detection pipeline), maintained by **Om Bharambe** and **Madhav Khobare**. This document outlines our development workflow, coding standards, pull request procedures, and contribution expectations.
 
 ---
 
@@ -41,8 +41,8 @@ Contributions can take multiple forms:
 
 ```powershell
 # Clone your fork
-git clone https://github.com/<your-username>/AIML-weed-detection-project.git
-cd AIML-weed-detection-project
+git clone https://github.com/<your-username>/WeedSight-AI.git
+cd WeedSight-AI
 ```
 
 ### 2. Environment Preparation
@@ -60,7 +60,9 @@ python -m venv .venv
 python -m pip install --upgrade pip
 
 # Install project dependencies
-pip install ultralytics torch torchvision opencv-python onnx onnxruntime sahi scikit-learn pandas numpy matplotlib seaborn pyyaml tqdm
+pip install -r requirements.txt
+# Or install core packages manually (CPU / custom CUDA):
+# pip install ultralytics torch torchvision opencv-python onnx onnxruntime sahi scikit-learn pandas numpy matplotlib seaborn pyyaml tqdm
 ```
 
 ### 3. Dataset Linking
@@ -107,7 +109,7 @@ Avoid vague commit messages such as `fix stuff` or `update code`.
 
 ## Jupyter Notebook Etiquette
 
-Because Git tracks JSON differences inside `.ipynb` files, untracked cell outputs cause noisy diffs and repository bloat. Follow these steps when editing notebooks such as [MHWeed16_YOLO26_Detection.ipynb](file:///d:/proj/MHWeed16/mhweedaiml/MHWeed16_YOLO26_Detection.ipynb):
+Because Git tracks JSON differences inside `.ipynb` files, untracked cell outputs cause noisy diffs and repository bloat. Follow these steps when editing notebooks such as [`MHWeed16_YOLO26_Detection.ipynb`](MHWeed16_YOLO26_Detection.ipynb):
 
 1. **Clear Redundant Outputs**: Strip large intermediate outputs, binary base64 plots, or execution traces that are not necessary for documentation.
 2. **Deterministic Seeds**: Keep fixed random seeds (`seed=0` or `random_state=42`) across Python, NumPy, and PyTorch cells.
@@ -120,7 +122,7 @@ Because Git tracks JSON differences inside `.ipynb` files, untracked cell output
 
 When introducing new model configurations:
 
-1. **YAML Configuration**: Place the model definition file in [configs/models/](file:///d:/proj/MHWeed16/mhweedaiml/configs/models) using standard Ultralytics architecture schema (`nc: 15`, `scales`, `backbone`, `head`).
+1. **YAML Configuration**: Place the model definition file in [`configs/models/`](configs/models/) using standard Ultralytics architecture schema (`nc: 15`, `scales`, `backbone`, `head`).
 2. **Naming Standard**: Name files descriptively using lowercase alphanumeric characters and underscores (e.g., `configs/models/repvgg_yolo26n.yaml`).
 3. **ONNX Export Validation**: Verify that the new architecture exports cleanly to ONNX without unsupported custom operators:
    ```python
@@ -135,17 +137,17 @@ When introducing new model configurations:
    - FP32 model size (MB)
    - FP16 model size (MB)
    - Average latency (ms) and throughput (FPS)
-5. **Update Benchmark Log**: Append benchmark figures to [runs/ablation_results.csv](file:///d:/proj/MHWeed16/mhweedaiml/runs/ablation_results.csv).
+5. **Update Benchmark Log**: Append benchmark figures to [`runs/ablation_results.csv`](runs/ablation_results.csv).
 
 ---
 
 ## Feature Engineering and Data Integrity
 
-When updating [weed_feature_vectors.csv](file:///d:/proj/MHWeed16/mhweedaiml/weed_feature_vectors.csv) or feature extraction functions:
+When updating [`weed_feature_vectors.csv`](weed_feature_vectors.csv) or feature extraction functions:
 
 1. **Preserve Coordinate Schema**: Bounding box coordinates must strictly conform to normalized YOLO format:
    $$\{x_c, y_c, w, h\} \in [0.0, 1.0]$$
-2. **Species Index Alignment**: Maintain strict alignment with class mappings in [mhweed16.yaml](file:///d:/proj/MHWeed16/mhweedaiml/mhweed16.yaml) (classes 0 through 14).
+2. **Species Index Alignment**: Maintain strict alignment with class mappings in [`mhweed16.yaml`](mhweed16.yaml) (classes 0 through 14).
 3. **Zero Division Protections**: Always add epsilon constants (e.g., `+ 1e-6`) to denominators when computing ratios (aspect ratio, NDI, normalized indices).
 4. **NaN Handling**: Ensure any introduced features cleanly handle solid color or clipped edge patches without producing `NaN` or `Inf` values.
 
@@ -161,4 +163,11 @@ When updating [weed_feature_vectors.csv](file:///d:/proj/MHWeed16/mhweedaiml/wee
    - Any relevant performance metrics (FPS, mAP, model size delta).
    - Before and after screenshots or visual outputs where applicable.
 5. Address reviewer feedback promptly.
+
+---
+
+## Project Maintainers
+
+- **Om Bharambe**
+- **Madhav Khobare**
 

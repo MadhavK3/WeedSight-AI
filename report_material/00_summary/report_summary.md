@@ -1,5 +1,7 @@
 # Research Report Summary
-## MH-Weed16: Lightweight YOLO26-Based Weed Detection with Architectural Ablations for Edge Deployment
+## WeedSight AI — MH-Weed16: Lightweight YOLO26-Based Weed Detection with Architectural Ablations for Edge Deployment
+
+**Authors:** Om Bharambe, Madhav Khobare
 
 ---
 

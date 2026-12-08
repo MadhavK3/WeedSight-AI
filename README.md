@@ -1,62 +1,88 @@
-# MH-Weed16: YOLO26 Weed Detection and Agronomic Vision Pipeline
+# WeedSight AI: The Agronomic Vision & Weed Detection Pipeline 🌿
 
-Computer vision pipeline for precision agriculture, weed identification, multi-modal agronomic feature extraction, and edge deployment using Ultralytics YOLO26 on the MH-Weed16 dataset.
+![version](https://img.shields.io/badge/version-1.0.0-blue?style=flat-square)
+[![license](https://img.shields.io/badge/license-MIT-green?style=flat-square)](LICENSE)
+![model](https://img.shields.io/badge/YOLO26-Ultralytics-111827?style=flat-square)
+![runtime](https://img.shields.io/badge/Runtime-ONNX-orange?style=flat-square)
+![dataset](https://img.shields.io/badge/Dataset-MH--Weed16-lightgrey?style=flat-square)
+![python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square)
 
-Dataset Source: [SayaliS069 / MH-Weed16 on Kaggle](https://www.kaggle.com/datasets/sayalis069/mh-weed16)
+## Overview 🔭
 
----
+**WeedSight AI** is an end-to-end computer vision and agronomic intelligence platform built for **precision agriculture** on the **MH-Weed16** dataset. By combining custom-engineered **YOLO26** detection architectures with **29-dimensional multi-modal feature extraction**, **Slicing Aided Hyper Inference (SAHI)**, and **FP16/FP32 ONNX Runtime** optimization, WeedSight AI delivers accurate, real-time weed localization and species classification ready for smart sprayers, field rovers, and UAVs.
 
-## Table of Contents
+Automating weed management on agricultural machinery requires balancing fine-grained botanical accuracy across varied leaf morphologies with minimal latency and memory footprint on low-power edge hardware. WeedSight AI bridges that gap from raw field capture to embedded deployment.
 
-- [Overview](#overview)
-- [Dataset Specifications](#dataset-specifications)
-- [Weed Species Taxonomy](#weed-species-taxonomy)
-- [Architectural Ablation and Edge Benchmarks](#architectural-ablation-and-edge-benchmarks)
-- [Multi-Modal Feature Engineering](#multi-modal-feature-engineering)
-- [Pipeline Workflow](#pipeline-workflow)
-- [Repository Structure](#repository-structure)
-- [Installation and Setup](#installation-and-setup)
-- [Usage Guide](#usage-guide)
-- [Edge Deployment with ONNX Runtime](#edge-deployment-with-onnx-runtime)
-- [Contributing](#contributing)
-- [References and Citation](#references-and-citation)
+> "Turning field imagery into real-time, edge-ready agronomic intelligence."
 
 ---
 
-## Overview
+## ✨ Key Features
 
-Weed infestation reduces crop yields through resource competition for soil nutrients, moisture, and sunlight. Automating real-time weed management on agricultural machinery (smart sprayers, field rovers, and UAVs) requires models that balance high detection accuracy on varied leaf morphologies with minimal latency and memory footprint on low-power edge hardware.
+### 🎯 Real-Time Multi-Species Weed Detection
+Custom **YOLO26n** object detection architectures trained with a two-phase transfer learning protocol across **15 botanical weed species** (59,010 annotated instances) from Maharashtra agricultural fields.
 
-This repository provides an end-to-end agronomic vision framework:
+### ⚡ Edge-Optimized Architectural Ablations
+Seven custom network variants—including **GhostConv**, **Depthwise Separable Convolutions**, **Attention Stripping**, **Slim Neck**, and **Micro-Scaling**—systematically benchmarked for parameters, GFLOPs, ONNX footprint, and CPU/NPU latency.
 
-- **Object Detection**: YOLO26 custom architectures tailored for real-time bounding box localization of 15 weed classes.
-- **Architectural Ablations**: 7 custom network designs benchmarked for parameters, GFLOPs, ONNX model size, and CPU/NPU runtime latency.
-- **Agronomic Feature Extraction**: 29 engineered descriptors combining spatial geometry, RGB/HSV color metrics, texture operators, and spectral vegetation indices (ExG, ExR, NDI, MExG).
-- **Latent Embedding and Anomaly Auditing**: Deep visual feature vector extraction via YOLO26 backbones, nearest-neighbor similarity search, PCA/t-SNE manifold projections, and Isolation Forest anomaly filtering.
-- **High-Resolution Inference**: Slicing Aided Hyper Inference (SAHI) to resolve small emerging weeds in high-resolution field captures without loss of spatial detail.
-- **Edge Deployment**: FP32 and FP16 ONNX models with dynamic batching optimized for embedded inference engines.
+### 🧬 29-D Multi-Modal Feature Engineering
+Extracts a rich **29-dimensional tabular descriptor** for every detected weed instance, combining bounding-box geometry, RGB/HSV color statistics, texture operators (Laplacian variance, Sobel energy), and spectral vegetation indices (**ExG**, **ExR**, **NDI**, **MExG**).
+
+### 🔍 Latent Embedding & Anomaly Auditing
+Leverages **256-dimensional YOLO26 backbone embeddings**, **PCA / t-SNE** manifold projections, **K-Means** anchor clustering, and **Isolation Forest** anomaly filtering to audit label quality and enable content-based visual retrieval.
+
+### 🧩 High-Resolution SAHI Sliced Inference
+Integrates **Slicing Aided Hyper Inference (SAHI)** to tile 1920×1080 field captures into overlapping 640×640 patches, resolving small emerging weed seedlings without sacrificing spatial detail.
+
+### 🚀 Zero-Dependency ONNX Edge Deployment
+Exports dynamic-batch **FP32** and **FP16** ONNX models (down to **1.90 MB** and **41.4 FPS** on CPU) for seamless deployment on NVIDIA Jetson, Intel Core Ultra / Arc, Raspberry Pi, and industrial field PCs.
 
 ---
 
-## Dataset Specifications
+## 📑 Table of Contents
 
-The MH-Weed16 dataset consists of field captures taken in crop-weed environments across Maharashtra, India.
+- [Overview](#-overview-)
+- [Key Features](#-key-features)
+- [Dataset Specifications](#-dataset-specifications)
+- [Weed Species Taxonomy](#-weed-species-taxonomy)
+- [Architectural Ablation and Edge Benchmarks](#-architectural-ablation-and-edge-benchmarks)
+- [Training & Test Evaluation Results](#-training--test-evaluation-results)
+- [Multi-Modal Feature Engineering](#-multi-modal-feature-engineering)
+- [Pipeline Workflow](#-pipeline-workflow)
+- [Repository Structure](#-repository-structure)
+- [Installation and Setup](#-installation-and-setup)
+- [Usage Guide](#-usage-guide)
+- [Edge Deployment with ONNX Runtime](#-edge-deployment-with-onnx-runtime)
+- [Project Owners & Maintainers](#-project-owners--maintainers)
+- [Contributing](#-contributing)
+- [License](#-license)
+- [References and Citation](#-references-and-citation)
 
+---
+
+## 📊 Dataset Specifications
+
+The **MH-Weed16** dataset consists of field captures taken in crop-weed environments across Maharashtra, India.
+
+- **Dataset Source**: [SayaliS069 / MH-Weed16 on Kaggle](https://www.kaggle.com/datasets/sayalis069/mh-weed16)
 - **Sensor**: Intel RealSense Depth Camera
-- **Resolution**: 1920 x 1080 pixels
+- **Resolution**: 1920 × 1080 pixels
 - **Total Images**: 6,656 raw field captures
 - **Annotated Instances**: 59,010 bounding box labels
 - **Format**: YOLO normalized coordinates `(class_id, x_center, y_center, width, height)`
 - **Data Partitions**:
-  - Training split (`train.txt`): 5,324 images (80%)
-  - Validation split (`val.txt`): 665 images (10%)
-  - Held-out test split (`test.txt`): 667 images (10%)
+  - Training split ([`train.txt`](train.txt)): 5,324 images (80%)
+  - Validation split ([`val.txt`](val.txt)): 665 images (10%)
+  - Held-out test split ([`test.txt`](test.txt)): 667 images (10%)
+
+![Ground Truth Label Distribution](report_material/01_training_curves/phase1_labels.jpg)
+*Class frequency, bounding box dimensions, and spatial center distribution across the MH-Weed16 training split.*
 
 ---
 
-## Weed Species Taxonomy
+## 🌱 Weed Species Taxonomy
 
-The dataset annotates 15 botanical weed species commonly found in western and central Indian agricultural fields:
+The dataset annotates **15 botanical weed species** commonly found in western and central Indian agricultural fields:
 
 | Class ID | Species Name | Botanical Name | Common English Name | Regional Indian Name |
 |:---:|:---|:---|:---|:---|
@@ -76,15 +102,15 @@ The dataset annotates 15 botanical weed species commonly found in western and ce
 | 13 | `harali` | *Cynodon dactylon* | Bermuda Grass / Couch Grass | Harali / Durva |
 | 14 | `dwarf_cassia` | *Chamaecrista pumila* | Dwarf Cassia | Choti Tarota |
 
-Configuration mapping is maintained in [mhweed16.yaml](file:///d:/proj/MHWeed16/mhweedaiml/mhweed16.yaml).
+Configuration mapping is maintained in [`mhweed16.yaml`](mhweed16.yaml).
 
 ---
 
-## Architectural Ablation and Edge Benchmarks
+## 🏗️ Architectural Ablation and Edge Benchmarks
 
-Standard YOLO26n employs dense 3x3 convolutions and a convolutional multi-head self-attention module (`C2PSA`) at the deep P5 level. While effective for representation capacity, multi-head attention decomposes into fragmented reshape, transpose, and matrix multiplication operators in ONNX, creating execution overhead on memory-constrained edge hardware.
+Standard `YOLO26n` employs dense 3×3 convolutions and a convolutional multi-head self-attention module (`C2PSA`) at the deep P5 level. While effective for representation capacity, multi-head attention decomposes into fragmented reshape, transpose, and matrix multiplication operators in ONNX, creating execution overhead on memory-constrained edge hardware.
 
-Seven architectural configurations were designed, compiled, and benchmarked on ONNX Runtime (CPU) at 640x640 input resolution:
+Seven architectural configurations were designed, compiled, and benchmarked on **ONNX Runtime (CPU)** at **640×640** input resolution:
 
 1. **`baseline_yolo26n`**: Standard YOLO26n baseline with full `C2PSA` self-attention.
 2. **`ghost_yolo26n`**: Replaces standard dense convolution blocks with `GhostConv` and `C3Ghost`, generating intrinsic feature maps using cheap linear transformations.
@@ -96,7 +122,7 @@ Seven architectural configurations were designed, compiled, and benchmarked on O
 
 ### Benchmark Results
 
-Results evaluated on 640x640 input tensors (sorted by FP16 model size):
+Results evaluated on 640×640 input tensors (sorted by FP16 model size):
 
 | Model Variant | Layers | Parameters | GFLOPs | FP32 Size (MB) | FP16 Size (MB) | Size Reduction (%) | Latency FP32 (ms) | Throughput FP32 (FPS) | Latency FP16 (ms) | Throughput FP16 (FPS) |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
@@ -108,26 +134,61 @@ Results evaluated on 640x640 input tensors (sorted by FP16 model size):
 | **`no_psa_yolo26n`** | 163 | 2,343,037 | 6.25 | 9.15 | 4.62 | -9.6% | 27.35 | 36.6 | 29.53 | 33.9 |
 | **`baseline_yolo26n`** | 181 | 2,592,765 | 6.51 | 10.12 | 5.11 | Reference | 32.08 | 31.2 | 29.15 | 34.3 |
 
-Benchmark data logged in [runs/ablation_results.csv](file:///d:/proj/MHWeed16/mhweedaiml/runs/ablation_results.csv).
+![Architectural Ablation Dashboard](report_material/02_ablation_architecture/ablation_architecture_dashboard.png)
+
+Benchmark data is logged in [`runs/ablation_results.csv`](runs/ablation_results.csv), and full per-class test metrics and training curves are documented in [`report_material/00_summary/report_summary.md`](report_material/00_summary/report_summary.md) and [`test_evaluation_metrics.csv`](test_evaluation_metrics.csv).
 
 ### Key Findings
 
-- **Balanced Edge Recommendation (`ghost_yolo26n`)**: Reduces parameters by 42.6% (1.49M vs 2.59M) and cut ONNX footprint to 3.00 MB in FP16, while improving CPU throughput from 31.2 FPS to 39.7 FPS.
-- **Ultra-Low-Power Recommendation (`micro_scaled_yolo26n`)**: Reaches sub-1M parameters (914K) and a 1.90 MB FP16 model weight, achieving the lowest FP32 latency (24.14 ms / 41.4 FPS).
-- **Attention Stripping (`no_psa_yolo26n`)**: Removing `C2PSA` eliminates fragmented ONNX subgraphs, speeding up CPU inference by 4.73 ms per frame without altering convolutional feature hierarchies.
+- **Balanced Edge Recommendation (`ghost_yolo26n`)**: Reduces parameters by **42.6%** (1.49M vs 2.59M) and cuts ONNX footprint to **3.00 MB** in FP16, while improving CPU throughput from 31.2 FPS to **39.7 FPS**.
+- **Ultra-Low-Power Recommendation (`micro_scaled_yolo26n`)**: Reaches sub-1M parameters (914K) and a **1.90 MB** FP16 model weight, achieving the lowest FP32 latency (**24.14 ms / 41.4 FPS**).
+- **Attention Stripping (`no_psa_yolo26n`)**: Removing `C2PSA` eliminates fragmented ONNX subgraphs, speeding up CPU inference by **4.73 ms** per frame without altering convolutional feature hierarchies.
 
-Promoted edge weights are stored in [weights/](file:///d:/proj/MHWeed16/mhweedaiml/weights):
-- `weights/best_edge_yolo_fp16.onnx` (Balanced Ghost model, FP16)
-- `weights/best_edge_yolo_fp32.onnx` (Balanced Ghost model, FP32)
-- `weights/micro_edge_yolo_fp16.onnx` (Micro-scaled model, FP16)
+Promoted edge weights are stored in [`weights/`](weights/):
+- [`weights/best_edge_yolo_fp16.onnx`](weights/best_edge_yolo_fp16.onnx) (Balanced Ghost model, FP16)
+- [`weights/best_edge_yolo_fp32.onnx`](weights/best_edge_yolo_fp32.onnx) (Balanced Ghost model, FP32)
+- [`weights/micro_edge_yolo_fp16.onnx`](weights/micro_edge_yolo_fp16.onnx) (Micro-scaled model, FP16)
 
 ---
 
-## Multi-Modal Feature Engineering
+## 📈 Training & Test Evaluation Results
 
-In addition to bounding box detection, the pipeline extracts a 29-dimensional tabular feature representation for every weed instance. This feature space combines morphological geometry, color distributions, spatial texture, and agronomic spectral indices.
+The final model is trained using a **two-phase transfer learning protocol** (20 epochs frozen backbone warmup followed by 30 epochs full fine-tuning at `lr0=0.0005`) and evaluated on the **667 held-out test images**.
 
-Feature dataset: [weed_feature_vectors.csv](file:///d:/proj/MHWeed16/mhweedaiml/weed_feature_vectors.csv) (59,010 samples).
+### Training Dynamics (Phase 1 Warmup vs. Phase 2 Fine-Tuning)
+
+| Phase 1 — Frozen Backbone Warmup (Epochs 1–20) | Phase 2 — Full Fine-Tuning (Epochs 21–50) |
+|:---:|:---:|
+| ![Phase 1 Training Curves](report_material/01_training_curves/phase1_results.png) | ![Phase 2 Training Curves](report_material/01_training_curves/phase2_results.png) |
+
+### Held-Out Test Set Detection Curves
+
+| Precision-Recall Curve (`mAP50`) | F1-Confidence Curve |
+|:---:|:---:|
+| ![Test Precision-Recall Curve](report_material/04_pr_and_detection_curves/test_BoxPR_curve.png) | ![Test F1-Confidence Curve](report_material/04_pr_and_detection_curves/test_BoxF1_curve.png) |
+
+### Confusion Matrices (Normalized)
+
+| Validation Split (Phase 2) | Held-Out Test Split |
+|:---:|:---:|
+| ![Phase 2 Normalized Confusion Matrix](report_material/03_confusion_matrices/phase2_confusion_matrix_normalized.png) | ![Test Split Normalized Confusion Matrix](report_material/03_confusion_matrices/test_split_confusion_matrix_normalized.png) |
+
+### Qualitative Test Predictions (Ground Truth vs. Predictions)
+
+| Ground Truth Labels | Model Predictions |
+|:---:|:---:|
+| ![Test Batch 0 Ground Truth](report_material/05_qualitative_predictions/test_val_batch0_labels.jpg) | ![Test Batch 0 Predictions](report_material/05_qualitative_predictions/test_val_batch0_pred.jpg) |
+| ![Test Batch 1 Ground Truth](report_material/05_qualitative_predictions/test_val_batch1_labels.jpg) | ![Test Batch 1 Predictions](report_material/05_qualitative_predictions/test_val_batch1_pred.jpg) |
+
+> Full per-class test metrics (`Precision`, `Recall`, `mAP50`, `mAP50-95`) are available in [`test_evaluation_metrics.csv`](test_evaluation_metrics.csv) and [`report_material/00_summary/report_summary.md`](report_material/00_summary/report_summary.md).
+
+---
+
+## 🧪 Multi-Modal Feature Engineering
+
+In addition to bounding box detection, the pipeline extracts a **29-dimensional tabular feature representation** for every weed instance, combining morphological geometry, color distributions, spatial texture, and agronomic spectral indices.
+
+Feature dataset: [`weed_feature_vectors.csv`](weed_feature_vectors.csv) (59,010 samples).
 
 ### Feature Schema
 
@@ -161,7 +222,7 @@ Feature dataset: [weed_feature_vectors.csv](file:///d:/proj/MHWeed16/mhweedaiml/
 
 ### Analytical Extensions in the Pipeline
 
-- **Principal Component Analysis (PCA)**: Evaluates feature variance explained by top components; identifies morphological vs spectral loadings.
+- **Principal Component Analysis (PCA)**: Evaluates feature variance explained by top components and identifies morphological vs spectral loadings.
 - **t-Distributed Stochastic Neighbor Embedding (t-SNE)**: Projects non-linear 2D clusters demonstrating species separability.
 - **Anomaly Detection (Isolation Forest)**: Prunes mislabeled annotations, extreme aspect ratio distortions, and motion-blurred outliers.
 - **Deep Latent Embeddings**: Extracts 256-dimensional feature vectors $\mathbf{z} \in \mathbb{R}^{256}$ directly from pre-trained YOLO backbones (`model.embed`), enabling content-based visual similarity search and nearest-neighbor retrieval.
@@ -169,11 +230,11 @@ Feature dataset: [weed_feature_vectors.csv](file:///d:/proj/MHWeed16/mhweedaiml/
 
 ---
 
-## Pipeline Workflow
+## 🔄 Pipeline Workflow
 
-The primary end-to-end pipeline is documented in [MHWeed16_YOLO26_Detection.ipynb](file:///d:/proj/MHWeed16/mhweedaiml/MHWeed16_YOLO26_Detection.ipynb):
+The primary end-to-end pipeline is documented in [`MHWeed16_YOLO26_Detection.ipynb`](MHWeed16_YOLO26_Detection.ipynb):
 
-1. **Hardware Diagnostic**: Auto-detects execution targets (Intel Arc XPU, NVIDIA CUDA, Apple MPS, or CPU).
+1. **Hardware Diagnostic**: Auto-detects execution targets (NVIDIA CUDA, Intel Arc XPU, Apple MPS, or CPU).
 2. **Zero-Duplication Data Linking**: Uses NTFS directory junctions / POSIX symlinks to link raw datasets without storage duplication.
 3. **Exploratory Data Analysis (EDA)**: Computes class frequencies, box geometry histograms, and ground-truth verification overlays.
 4. **Feature Engineering**: Calculates geometric, color, texture, and spectral vegetation metrics; saves `weed_feature_vectors.csv`.
@@ -182,29 +243,32 @@ The primary end-to-end pipeline is documented in [MHWeed16_YOLO26_Detection.ipyn
 7. **Architectural Ablation Suite**: Compiles 7 model variants, exports to ONNX (FP32/FP16), and benchmarks latency and throughput.
 8. **Genetic Hyperparameter Evolution**: Optional GA search over learning rates, augmentation weights, and box loss gains.
 9. **Two-Phase Accelerated Training**:
-   - *Phase 1 (Warmup)*: Freeze backbone layers 0-10 (`freeze=11`, epochs 1-20) to quickly align neck and detection heads.
-   - *Phase 2 (Fine-tuning)*: Unfreeze all layers (`freeze=0`, epochs 21-50, `lr0=0.0005`) for fine-grained leaf venation adaptation.
+   - *Phase 1 (Warmup)*: Freeze backbone layers 0–10 (`freeze=11`, epochs 1–20) to quickly align neck and detection heads.
+   - *Phase 2 (Fine-tuning)*: Unfreeze all layers (`freeze=0`, epochs 21–50, `lr0=0.0005`) for fine-grained leaf venation adaptation.
 10. **Test Set Evaluation**: Validates against held-out `test.txt` to report $mAP_{50}$ and $mAP_{50-95}$.
-11. **High-Resolution SAHI Inference**: Slices 1080p images into overlapping 640x640 patches to identify small weeds.
+11. **High-Resolution SAHI Inference**: Slices 1080p images into overlapping 640×640 patches to identify small weeds.
 12. **Edge ONNX Export**: Produces dynamic-batch, FP16 ONNX models for field hardware.
 
 ---
 
-## Repository Structure
+## 📁 Repository Structure
 
-```
-D:\proj\MHWeed16\mhweedaiml\
+```text
+WeedSight-AI/
 │
 ├── MHWeed16_YOLO26_Detection.ipynb    # Master Jupyter pipeline notebook
 ├── mhweed16.yaml                      # YOLO dataset specification (15 classes)
+├── requirements.txt                   # Python dependencies & CUDA wheel configuration
 ├── weed_feature_vectors.csv           # Cleaned 29-D feature matrix (59,010 samples)
 ├── mhweed16_extracted_features.csv    # Extracted feature records with center coords
+├── test_evaluation_metrics.csv        # Per-class precision, recall, mAP50, mAP50-95
 ├── train.txt                          # 80% Training split image index (5,324 paths)
 ├── val.txt                            # 10% Validation split image index (665 paths)
 ├── test.txt                           # 10% Held-out test split image index (667 paths)
 ├── yolo26n.pt                         # Pre-trained YOLO26 nano base weights
 ├── README.md                          # Project documentation
 ├── CONTRIBUTING.md                    # Contribution guidelines and engineering standards
+├── LICENSE                            # MIT License
 │
 ├── configs/
 │   └── models/                        # Custom YOLO26 architectural specifications
@@ -222,10 +286,18 @@ D:\proj\MHWeed16\mhweedaiml\
 │   ├── micro_edge_yolo_fp16.onnx      # Micro-scaled YOLO26n (FP16, 1.90 MB)
 │   └── yolo26n.pt                     # Base PyTorch checkpoint
 │
+├── report_material/                   # Publication-ready figures, metrics & summaries
+│   ├── 00_summary/report_summary.md   # Research report summary and figure index
+│   ├── 01_training_curves/            # Phase 1 & Phase 2 training loss/mAP plots
+│   ├── 02_ablation_architecture/      # Ablation dashboard & results table
+│   ├── 03_confusion_matrices/         # Validation & test confusion matrices
+│   ├── 04_pr_and_detection_curves/    # Precision-Recall, F1, P, R curves
+│   ├── 05_qualitative_predictions/    # Ground truth vs prediction visualizations
+│   └── 06_per_class_metrics/          # Per-class test evaluation CSV
+│
 ├── runs/
 │   ├── ablation_results.csv           # Comprehensive latency, size, parameter benchmark
 │   └── detect/                        # Training runs, validation plots, and checkpoints
-│       └── ablation_baseline_yolo26n/ # Baseline model training run artifacts
 │
 ├── MH-Weed16/                         # Raw dataset root (downloaded from Kaggle)
 │   ├── Crop with Weeds/               # Field captures and annotations
@@ -240,7 +312,7 @@ D:\proj\MHWeed16\mhweedaiml\
 
 ---
 
-## Installation and Setup
+## ⚙️ Installation and Setup
 
 ### Prerequisites
 
@@ -251,9 +323,13 @@ D:\proj\MHWeed16\mhweedaiml\
 
 ### Environment Setup (PowerShell)
 
-Create and activate a virtual environment:
+Clone the repository and create a virtual environment:
 
 ```powershell
+# Clone repository
+git clone https://github.com/MadhavK3/WeedSight-AI.git
+cd WeedSight-AI
+
 # Create virtual environment
 python -m venv .venv
 
@@ -266,7 +342,13 @@ python -m pip install --upgrade pip
 
 ### Install Dependencies
 
+Install from [`requirements.txt`](requirements.txt) (configured for CUDA 13.2 GPU acceleration) or install the core CPU/custom packages manually:
+
 ```powershell
+# Using requirements.txt (CUDA GPU)
+pip install -r requirements.txt
+
+# Or install core packages for CPU / custom PyTorch builds
 pip install ultralytics torch torchvision opencv-python onnx onnxruntime sahi scikit-learn pandas numpy matplotlib seaborn pyyaml tqdm
 ```
 
@@ -299,7 +381,7 @@ Get-Item images, labels, annotations | Select-Object Name, Target, LinkType
 
 ---
 
-## Usage Guide
+## 🚀 Usage Guide
 
 ### 1. Running the Pipeline Notebook
 
@@ -313,11 +395,10 @@ Execute cells sequentially to run data validation, feature extraction, ablation 
 
 ### 2. Multi-Modal Feature Extraction
 
-To extract the 29-D feature vectors programmatically without opening the notebook:
+To inspect or load the 29-D feature vectors programmatically without opening the notebook:
 
 ```python
 import pandas as pd
-from pathlib import Path
 
 # Load extracted weed feature vectors
 df_features = pd.read_csv("weed_feature_vectors.csv")
@@ -366,7 +447,7 @@ print(f"Test mAP50-95: {metrics.box.map:.4f}")
 
 ### 5. High-Resolution SAHI Sliced Inference
 
-For high-resolution (1920x1080) field images where small weed seedlings need detection:
+For high-resolution (1920×1080) field images where small weed seedlings need detection:
 
 ```python
 from sahi import AutoDetectionModel
@@ -393,7 +474,7 @@ result.export_visuals(export_dir="runs/detect/sahi_output")
 
 ---
 
-## Edge Deployment with ONNX Runtime
+## ⚡ Edge Deployment with ONNX Runtime
 
 The exported models run on embedded processors (NVIDIA Jetson, Intel Core Ultra / Arc, Raspberry Pi, and field industrial PCs) via ONNX Runtime without PyTorch dependencies.
 
@@ -425,24 +506,46 @@ print("Inference successful. Raw detection tensor shape:", detections.shape)
 
 ---
 
-## Contributing
+## 👥 Project Owners & Maintainers
 
-Contributions to the pipeline are welcome. Please refer to [CONTRIBUTING.md](file:///d:/proj/MHWeed16/mhweedaiml/CONTRIBUTING.md) for full guidelines on:
+- **Om Bharambe**
+- **Madhav Khobare**
+
+---
+
+## 🤝 Contributing
+
+Contributions to the pipeline are welcome. Please refer to [`CONTRIBUTING.md`](CONTRIBUTING.md) for full guidelines on:
 
 - **Development Setup**: Virtual environment creation, dependency installation, and zero-duplication dataset junctions.
 - **Branch and Commit Conventions**: Standardized branch naming (`feature/`, `fix/`, `perf/`, `docs/`) and imperative commit messages.
-- **Notebook Hygiene**: Stripping redundant notebook outputs and execution counts in [MHWeed16_YOLO26_Detection.ipynb](file:///d:/proj/MHWeed16/mhweedaiml/MHWeed16_YOLO26_Detection.ipynb) to maintain clean Git diffs.
-- **Model Submissions**: Adding new architecture YAML files to [configs/models/](file:///d:/proj/MHWeed16/mhweedaiml/configs/models), validating ONNX exports, and updating benchmark metrics in [runs/ablation_results.csv](file:///d:/proj/MHWeed16/mhweedaiml/runs/ablation_results.csv).
-- **Feature Extraction Standards**: Maintaining the 29-D feature schema, normalized bounding box coordinates, and epsilon protections in [weed_feature_vectors.csv](file:///d:/proj/MHWeed16/mhweedaiml/weed_feature_vectors.csv).
+- **Notebook Hygiene**: Stripping redundant notebook outputs and execution counts in [`MHWeed16_YOLO26_Detection.ipynb`](MHWeed16_YOLO26_Detection.ipynb) to maintain clean Git diffs.
+- **Model Submissions**: Adding new architecture YAML files to [`configs/models/`](configs/models/), validating ONNX exports, and updating benchmark metrics in [`runs/ablation_results.csv`](runs/ablation_results.csv).
+- **Feature Extraction Standards**: Maintaining the 29-D feature schema, normalized bounding box coordinates, and epsilon protections in [`weed_feature_vectors.csv`](weed_feature_vectors.csv).
 - **Pull Request Checklist**: PR descriptions, benchmark verification, and review workflows.
 
 ---
 
-## References and Citation
+## 📄 License
 
-If using this project or the MH-Weed16 dataset in research or commercial applications, cite the source dataset:
+This project is licensed under the **MIT License** — see [`LICENSE`](LICENSE) for details.
+
+Copyright © 2026 **Om Bharambe**, **Madhav Khobare**.
+
+---
+
+## 📚 References and Citation
+
+If using this project or the MH-Weed16 dataset in research or commercial applications, please cite both this repository and the source dataset:
 
 ```bibtex
+@software{weedsight_ai_2026,
+  author    = {Om Bharambe and Madhav Khobare},
+  title     = {WeedSight AI: Lightweight YOLO26-Based Weed Detection and Agronomic Vision Pipeline},
+  year      = {2026},
+  url       = {https://github.com/MadhavK3/WeedSight-AI}
+}
+
 @dataset{mhweed16_dataset,
   author    = {Sayali Sonavane},
   title     = {MH-Weed16: Multi-Class Agricultural Weed Dataset with RealSense Captures},
@@ -452,7 +555,7 @@ If using this project or the MH-Weed16 dataset in research or commercial applica
 }
 ```
 
-Frameworks used:
+**Frameworks used:**
 - [Ultralytics YOLO](https://github.com/ultralytics/ultralytics)
 - [SAHI: Slicing Aided Hyper Inference](https://github.com/obss/sahi)
 - [ONNX Runtime](https://github.com/microsoft/onnxruntime)
